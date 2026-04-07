@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Partie 1 — Numérisation &amp; Segmentation</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-dark bg-dark px-4">
+    <a class="navbar-brand fw-bold" href="/">
+      <i class="bi bi-soundwave me-2"></i>TNS — Signal Vocal
+    </a>
+    <span class="text-white-50 small">Partie 1 — Numérisation &amp; Segmentation</span>
+  </nav>
+
+  <div class="container py-4">
+
+    <!-- ===== Section 1 : Paramètres de numérisation ===== -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-danger text-white fw-bold">
+        <i class="bi bi-sliders me-2"></i>Section 1 — Paramètres de numérisation
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+
+          <!-- Fréquence d'échantillonnage -->
+          <div class="col-md-4">
+            <label for="fs" class="form-label fw-semibold">Fréquence d'échantillonnage</label>
+            <select id="fs" name="fs" class="form-select">
+              <option value="16000">16 kHz</option>
+              <option value="22050">22.05 kHz</option>
+              <option value="44100" selected>44.1 kHz</option>
+            </select>
+          </div>
+
+          <!-- Résolution de codage -->
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Résolution de codage</label>
+            <div class="d-flex gap-4 mt-1">
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="bits" id="bits16" value="16" checked>
+                <label class="form-check-label" for="bits16">16 bits</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="bits" id="bits32" value="32">
+                <label class="form-check-label" for="bits32">32 bits</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Format -->
+          <div class="col-md-4">
+            <label for="format" class="form-label fw-semibold">Format de sortie</label>
+            <input type="text" id="format" class="form-control" value="WAV" readonly>
+          </div>
+
+          <!-- Durée -->
+          <div class="col-md-4">
+            <label for="duree" class="form-label fw-semibold">Durée (secondes)</label>
+            <input type="number" id="duree" name="duree" class="form-control"
+                   min="1" max="300" value="5">
+          </div>
+
+          <!-- Locuteur -->
+          <div class="col-md-4">
+            <label for="locuteur" class="form-label fw-semibold">Locuteur</label>
+            <input type="text" id="locuteur" name="locuteur" class="form-control" value="01">
+          </div>
+
+          <!-- Session -->
+          <div class="col-md-4">
+            <label for="session" class="form-label fw-semibold">Session</label>
+            <input type="text" id="session" name="session" class="form-control" value="01">
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Section 2 : Enregistrement ===== -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-dark text-white fw-bold">
+        <i class="bi bi-mic-fill me-2"></i>Section 2 — Enregistrement
+      </div>
+      <div class="card-body">
+        <div class="d-flex gap-3 flex-wrap mb-3 align-items-center">
+          <button id="btnStart" class="btn btn-danger"
+                  onclick="startRecording(
+                    parseInt(document.getElementById('fs').value),
+                    parseInt(document.querySelector('input[name=bits]:checked').value),
+                    parseInt(document.getElementById('duree').value),
+                    document.getElementById('locuteur').value,
+                    document.getElementById('session').value
+                  )">
+            🎙️ Démarrer l'enregistrement
+          </button>
+          <button id="btnStop" class="btn btn-secondary" disabled onclick="stopRecording()">
+            ⏹️ Arrêter
+          </button>
+          <div id="recordingIndicator" class="d-none">
+            <span class="badge bg-danger fs-6">🔴 ENREGISTREMENT EN COURS</span>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="progress d-none" id="progressBar">
+            <div class="progress-bar progress-bar-striped progress-bar-animated bg-danger" 
+                 role="progressbar" style="width: 0%" id="progressBarInner"></div>
+          </div>
+        </div>
+
+        <div id="statusEnreg" class="alert alert-info d-none" role="status"></div>
+        <div id="errorEnreg" class="alert alert-danger d-none" role="alert"></div>
+      </div>
+    </div>
+
+    <!-- ===== Section 3 : Segmentation ===== -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-primary text-white fw-bold">
+        <i class="bi bi-scissors me-2"></i>Section 3 — Segmentation
+      </div>
+      <div class="card-body">
+        <div class="row g-3 mb-3">
+
+          <div class="col-md-3">
+            <label for="top_db" class="form-label fw-semibold">Seuil amplitude (dB)</label>
+            <input type="number" id="top_db" name="top_db" class="form-control" value="30" min="0">
+          </div>
+
+          <div class="col-md-3">
+            <label for="min_silence_ms" class="form-label fw-semibold">Silence min (ms)</label>
+            <input type="number" id="min_silence_ms" name="min_silence_ms" class="form-control" value="100" min="0">
+          </div>
+
+          <div class="col-md-4">
+            <label for="filenameSegment" class="form-label fw-semibold">Fichier à segmenter</label>
+            <input type="text" id="filenameSegment" name="filenameSegment" class="form-control"
+                   placeholder="ex: enreg_001_44kHz_16b.wav">
+          </div>
+
+          <div class="col-md-2 d-flex align-items-end">
+            <button id="btnSegmenter" class="btn btn-primary w-100" onclick="segmenter()">
+              <i class="bi bi-scissors me-1"></i>Segmenter
+            </button>
+          </div>
+
+        </div>
+
+        <div id="errorSegment" class="alert alert-danger d-none" role="alert"></div>
+
+        <!-- Tableau des segments -->
+        <div class="table-responsive">
+          <table class="table table-hover align-middle" id="tableSegments">
+            <thead class="table-dark">
+              <tr>
+                <th>#</th>
+                <th>Nom</th>
+                <th>Durée</th>
+                <th>Écouter</th>
+                <th>Télécharger</th>
+              </tr>
+            </thead>
+            <tbody id="tbodySegments">
+              <tr>
+                <td colspan="5" class="text-center text-muted">Aucun segment pour l'instant.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /container -->
+
+  <!-- Footer -->
+  <footer class="bg-dark text-white text-center py-3 mt-4">
+    <small>ESP / UCAD — DIC2 Génie Informatique — 2025-2026</small>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/static/js/recorder.js"></script>
+
+  <script>
+    let recordingInterval = null;
+    let startTime = null;
+    let totalDuration = 0;
+
+    function startRecording(fs, bits, duree, locuteur, session) {
+      // Existing code...
+      document.getElementById('recordingIndicator').classList.remove('d-none');
+      document.getElementById('progressBar').classList.remove('d-none');
+      startTime = Date.now();
+      totalDuration = duree * 1000;
+      updateProgress();
+      recordingInterval = setInterval(updateProgress, 100);
+    }
+
+    function stopRecording() {
+      // Existing code...
+      document.getElementById('recordingIndicator').classList.add('d-none');
+      document.getElementById('progressBar').classList.add('d-none');
+      if (recordingInterval) {
+        clearInterval(recordingInterval);
+        recordingInterval = null;
+      }
+    }
+
+    function updateProgress() {
+      if (!startTime) return;
+      const elapsed = Date.now() - startTime;
+      const percent = Math.min((elapsed / totalDuration) * 100, 100);
+      document.getElementById('progressBarInner').style.width = percent + '%';
+    }
+
+    // Existing segmenter function...
+  </script>
+      const filename = document.getElementById('filenameSegment').value.trim();
+      const top_db = document.getElementById('top_db').value;
+      const min_silence_ms = document.getElementById('min_silence_ms').value;
+      const errorDiv = document.getElementById('errorSegment');
+      const tbody = document.getElementById('tbodySegments');
+
+      errorDiv.classList.add('d-none');
+      errorDiv.textContent = '';
+
+      if (!filename) {
+        errorDiv.textContent = 'Veuillez saisir le nom du fichier à segmenter.';
+        errorDiv.classList.remove('d-none');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('filename', filename);
+      formData.append('top_db', top_db);
+      formData.append('min_silence_ms', min_silence_ms);
+
+      fetch('/segmenter', { method: 'POST', body: formData })
+        .then(r => r.json())
+        .then(data => {
+          if (data.error) {
+            errorDiv.textContent = data.error;
+            errorDiv.classList.remove('d-none');
+            return;
+          }
+
+          const segments = data.segments || [];
+          if (segments.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Aucun segment non-silencieux détecté.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = segments.map((seg, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td><code>${seg.nom}</code></td>
+              <td>${seg.duree_s.toFixed(2)} s</td>
+              <td>
+                <audio controls src="/download/${seg.nom}" style="height:32px;"></audio>
+              </td>
+              <td>
+                <a href="/download/${seg.nom}" class="btn btn-sm btn-outline-primary" download>
+                  <i class="bi bi-download me-1"></i>Télécharger
+                </a>
+              </td>
+            </tr>
+          `).join('');
+        })
+        .catch(err => {
+          errorDiv.textContent = 'Erreur réseau : ' + err.message;
+          errorDiv.classList.remove('d-none');
+        });
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "backend": {
+    "host": "localhost",
+    "port": 5000,
+    "debug": true
+  },
+  "audio": {
+    "sample_rates": [16000, 22050, 44100],
+    "bit_depths": [16, 32],
+    "max_duration": 300,
+    "formats": ["wav", "mp3", "ogg", "flac"]
+  },
+  "segmentation": {
+    "default_top_db": 30,
+    "default_min_silence_ms": 100,
+    "min_segment_duration": 0.1
+  },
+  "filtering": {
+    "default_fmin": 300,
+    "default_fmax": 3400,
+    "filter_types": ["passe_bande", "coupe_bande"]
+  },
+  "storage": {
+    "database_path": "backend/database",
+    "segments_path": "backend/segments"
+  }
+}

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signal Processor — TNS ESP/UCAD</title>
+    <meta name="description" content="Application de Traitement Numérique du Signal Vocal — ESP/UCAD DIC 2">
+    <meta name="author" content="ESP UCAD">
+    
+    <meta property="og:title" content="Signal Processor — TNS ESP/UCAD">
+    <meta property="og:description" content="Application de Traitement Numérique du Signal Vocal — ESP/UCAD DIC 2">
+    <meta property="og:type" content="website">
+    
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=DM+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-mode">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <svg width="28" height="20" viewBox="0 0 28 20" fill="none" class="logo">
+                <path d="M2 10 Q5 2 8 10 Q11 18 14 10 Q17 2 20 10 Q23 18 26 10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            <span class="brand-text">SP</span>
+        </div>
+        
+        <div class="nav-links">
+            <a href="#home" class="nav-link active" data-page="home">SIGNAL HUB</a>
+            <a href="#numerisation" class="nav-link" data-page="numerisation">CAPTURE & SEGMENT</a>
+            <a href="#filtrage" class="nav-link" data-page="filtrage">SPECTRUM LAB</a>
+        </div>
+        
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+            <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="5"/>
+                <line x1="12" y1="1" x2="12" y2="3"/>
+                <line x1="12" y1="21" x2="12" y2="23"/>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                <line x1="1" y1="12" x2="3" y2="12"/>
+                <line x1="21" y1="12" x2="23" y2="12"/>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+            <svg class="moon-icon hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+        </button>
+    </nav>
+
+    <!-- Pages -->
+    <div id="app">
+        <!-- Home Page -->
+        <div class="page active" id="home-page">
+            <div class="home-container">
+                <svg width="80" height="50" viewBox="0 0 80 50" fill="none" class="home-logo">
+                    <path d="M5 25 Q12 5 20 25 Q28 45 36 25 Q44 5 52 25 Q60 45 68 25 Q72 15 75 25" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>
+                </svg>
+                
+                <h1 class="home-title">
+                    <span id="typedText"></span>
+                    <span class="cursor">▌</span>
+                </h1>
+                
+                <p class="home-subtitle">Traitement Numérique du Signal — ESP/UCAD</p>
+                
+                <div class="home-badge">DIC 2 · 2025–2026</div>
+                
+                <div class="home-cards">
+                    <a href="#numerisation" class="home-card primary" data-page="numerisation">
+                        <svg width="36" height="36" viewBox="0 0 40 40" fill="none" class="card-icon">
+                            <rect x="15" y="4" width="10" height="20" rx="5" stroke="currentColor" stroke-width="2"/>
+                            <path d="M10 20 Q10 30 20 30 Q30 30 30 20" stroke="currentColor" stroke-width="2" fill="none"/>
+                            <line x1="20" y1="30" x2="20" y2="36" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                        <h2>CAPTURE & SEGMENT</h2>
+                        <p>Numérisation · Enregistrement vocal · Segmentation automatique</p>
+                    </a>
+                    
+                    <a href="#filtrage" class="home-card secondary" data-page="filtrage">
+                        <svg width="36" height="36" viewBox="0 0 40 40" fill="none" class="card-icon">
+                            <rect x="4" y="24" width="4" height="12" fill="currentColor" opacity="0.6"/>
+                            <rect x="10" y="12" width="4" height="24" fill="currentColor" opacity="0.67"/>
+                            <rect x="16" y="18" width="4" height="18" fill="currentColor" opacity="0.74"/>
+                            <rect x="22" y="8" width="4" height="28" fill="currentColor" opacity="0.81"/>
+                            <rect x="28" y="26" width="4" height="10" fill="currentColor" opacity="0.88"/>
+                            <rect x="34" y="16" width="4" height="20" fill="currentColor" opacity="0.95"/>
+                        </svg>
+                        <h2>SPECTRUM LAB</h2>
+                        <p>Analyse FFT · Filtrage fréquentiel · Reconstruction du signal</p>
+                    </a>
+                </div>
+                
+                <footer class="home-footer">
+                    <div class="footer-line"></div>
+                    <p>ESP — École Supérieure Polytechnique · UCAD · Dr. Moustapha MBAYE</p>
+                </footer>
+            </div>
+        </div>
+
+        <!-- Numerisation Page -->
+        <div class="page" id="numerisation-page">
+            <div class="page-container">
+                <aside class="sidebar">
+                    <h3 class="section-label">NUMÉRISATION</h3>
+                    
+                    <div class="control-group">
+                        <label>Fréquence d'échantillonnage</label>
+                        <div class="toggle-group">
+                            <button class="toggle-btn" data-value="16">16 kHz</button>
+                            <button class="toggle-btn" data-value="22.05">22.05 kHz</button>
+                            <button class="toggle-btn active" data-value="44.1">44.1 kHz</button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>Codage</label>
+                        <div class="toggle-group">
+                            <button class="toggle-btn active" data-value="16">16 bits</button>
+                            <button class="toggle-btn" data-value="32">32 bits</button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>DURÉE</label>
+                        <input type="number" class="signal-input" id="duration" value="5" min="1" max="60">
+                        <span class="input-suffix">secondes</span>
+                    </div>
+                    
+                    <button class="btn btn-primary" id="recordBtn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" y1="19" x2="12" y2="23"/>
+                            <line x1="8" y1="23" x2="16" y2="23"/>
+                        </svg>
+                        ENREGISTRER
+                    </button>
+                    
+                    <button class="btn btn-primary" id="saveBtn" disabled>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        SAUVEGARDER
+                    </button>
+                    
+                    <div class="divider">
+                        <span>// SEGMENTATION</span>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>Seuil d'amplitude</label>
+                        <input type="range" class="slider" min="0" max="1" step="0.01" value="0.3">
+                        <span class="slider-value">0.30</span>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>Durée min. silence</label>
+                        <input type="range" class="slider" min="50" max="1000" step="10" value="200">
+                        <span class="slider-value">200 ms</span>
+                    </div>
+                    
+                    <button class="btn btn-secondary" id="segmentBtn" disabled>SEGMENTER</button>
+                </aside>
+                
+                <main class="main-content">
+                    <div class="visualizer-container">
+                        <div class="visualizer-header">
+                            <div class="status-indicator"></div>
+                            <span>VISUALISEUR — EN ATTENTE</span>
+                        </div>
+                        <canvas id="waveformCanvas" class="waveform-canvas"></canvas>
+                    </div>
+                    
+                    <div id="savedFileInfo" class="file-info hidden">
+                        <p class="file-name">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+                                <polyline points="13 2 13 9 20 9"/>
+                            </svg>
+                            <span id="fileName">enreg_001_44.1kHz_16b.wav</span>
+                        </p>
+                        <div class="file-details">
+                            <span>Durée : <span id="fileDuration">5</span>s</span>
+                            <span>Échantillonnage : <span id="fileSampleRate">44.1 kHz</span></span>
+                            <span>Codage : <span id="fileBits">16 bits</span></span>
+                            <span>Taille : ~<span id="fileSize">550</span>Ko</span>
+                        </div>
+                    </div>
+                    
+                    <div id="segmentsContainer" class="segments-container hidden">
+                        <h3 class="section-label">SEGMENTS DÉTECTÉS (<span id="segmentCount">0</span>)</h3>
+                        <div class="segments-table">
+                            <div class="table-header">
+                                <span>#</span>
+                                <span>Durée</span>
+                                <span>Amplitude</span>
+                                <span>Écoute</span>
+                                <span>Export</span>
+                            </div>
+                            <div id="segmentsList"></div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- Filtrage Page -->
+        <div class="page" id="filtrage-page">
+            <div class="page-container-full">
+                <div class="upload-zone" id="uploadZone">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    <p class="upload-text">Glissez un fichier audio ici</p>
+                    <p class="upload-subtext">ou cliquez pour parcourir</p>
+                    <div class="file-formats">
+                        <span>WAV</span>
+                        <span>MP3</span>
+                        <span>OGG</span>
+                        <span>FLAC</span>
+                    </div>
+                    <input type="file" id="audioFileInput" accept="audio/*" hidden>
+                </div>
+                
+                <div id="filteringSection" class="filtering-section hidden">
+                    <div class="graphs-row">
+                        <div class="graph-container">
+                            <div class="graph-header primary">x(t) — SIGNAL TEMPOREL</div>
+                            <canvas id="originalSignal" class="graph-canvas"></canvas>
+                        </div>
+                        <div class="graph-container">
+                            <div class="graph-header secondary">|X(f)| — SPECTRE FFT</div>
+                            <canvas id="originalFFT" class="graph-canvas"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-panel">
+                        <div class="filter-controls">
+                            <div class="control-group">
+                                <label>fmin (Hz)</label>
+                                <input type="number" class="signal-input" id="fmin" value="300" min="0">
+                            </div>
+                            <div class="control-group">
+                                <label>fmax (Hz)</label>
+                                <input type="number" class="signal-input" id="fmax" value="3400" min="0">
+                            </div>
+                            <div class="filter-type">
+                                <label>
+                                    <input type="radio" name="filterType" value="bandpass" checked>
+                                    <span>PASSE-BANDE</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="filterType" value="bandstop">
+                                    <span>COUPE-BANDE</span>
+                                </label>
+                            </div>
+                            <button class="btn btn-gradient" id="applyFilterBtn">APPLIQUER LE FILTRE</button>
+                        </div>
+                        <div class="mask-container">
+                            <label>Masque H(f)</label>
+                            <canvas id="maskCanvas" class="mask-canvas"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div id="filteredSection" class="filtered-section hidden">
+                        <div class="section-header">
+                            <h3 class="section-label">RÉSULTAT DU FILTRAGE</h3>
+                            <button class="btn-overlay" id="overlayBtn">SUPERPOSER</button>
+                        </div>
+                        <div class="graphs-row">
+                            <div class="graph-container">
+                                <div class="graph-header secondary">x'(t) — SIGNAL FILTRÉ</div>
+                                <canvas id="filteredSignal" class="graph-canvas"></canvas>
+                            </div>
+                            <div class="graph-container">
+                                <div class="graph-header secondary">|X'(f)| — SPECTRE FILTRÉ</div>
+                                <canvas id="filteredFFT" class="graph-canvas"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="api-integration.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

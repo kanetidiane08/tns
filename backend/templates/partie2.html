@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Partie 2 — Analyse FFT &amp; Filtrage</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-dark bg-dark px-4">
+    <a class="navbar-brand fw-bold" href="/">
+      <i class="bi bi-soundwave me-2"></i>TNS — Signal Vocal
+    </a>
+    <span class="text-white-50 small">Partie 2 — Analyse FFT &amp; Filtrage</span>
+  </nav>
+
+  <div class="container py-4">
+
+    <!-- ===== Section 1 : Chargement et analyse FFT ===== -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-primary text-white fw-bold">
+        <i class="bi bi-bar-chart-line-fill me-2"></i>Section 1 — Chargement et analyse FFT
+      </div>
+      <div class="card-body">
+        <div class="row g-3 align-items-end mb-3">
+          <div class="col-md-6">
+            <label for="audioFile" class="form-label fw-semibold">Fichier audio</label>
+            <input type="file" id="audioFile" name="audioFile" class="form-control"
+                   accept=".wav,.mp3,.ogg">
+          </div>
+          <div class="col-md-3">
+            <button id="btnAnalyser" class="btn btn-primary w-100" onclick="analyserFFT()">
+              📊 Analyser FFT
+            </button>
+          </div>
+        </div>
+
+        <div id="errorFFT" class="alert alert-danger d-none" role="alert"></div>
+
+        <!-- Graphiques FFT -->
+        <div id="graphiquesFFT" class="row g-3 d-none">
+          <div class="col-md-6 text-center">
+            <p class="fw-semibold text-muted mb-1">Signal temporel x(t)</p>
+            <img id="imgSignal" src="" alt="Signal temporel" class="img-fluid rounded border">
+          </div>
+          <div class="col-md-6 text-center">
+            <p class="fw-semibold text-muted mb-1">Spectre FFT |X(f)|</p>
+            <img id="imgFFT" src="" alt="Spectre FFT" class="img-fluid rounded border">
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== Section 2 : Filtrage rectangulaire ===== -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-warning text-dark fw-bold">
+        <i class="bi bi-funnel-fill me-2"></i>Section 2 — Filtrage rectangulaire
+      </div>
+      <div class="card-body">
+        <div class="row g-3 align-items-end mb-3">
+
+          <div class="col-md-3">
+            <label for="fmin" class="form-label fw-semibold">f<sub>min</sub> (Hz)</label>
+            <input type="number" id="fmin" name="fmin" class="form-control"
+                   placeholder="fmin (Hz)" min="0">
+          </div>
+
+          <div class="col-md-3">
+            <label for="fmax" class="form-label fw-semibold">f<sub>max</sub> (Hz)</label>
+            <input type="number" id="fmax" name="fmax" class="form-control"
+                   placeholder="fmax (Hz)" min="0">
+          </div>
+
+          <div class="col-md-3">
+            <label for="typeFiltre" class="form-label fw-semibold">Type de filtre</label>
+            <select id="typeFiltre" name="typeFiltre" class="form-select">
+              <option value="passe_bande">Passe-bande</option>
+              <option value="coupe_bande">Coupe-bande</option>
+            </select>
+          </div>
+
+          <div class="col-md-3">
+            <button id="btnFiltrer" class="btn btn-warning w-100" onclick="filtrer()">
+              🔧 Appliquer le filtre
+            </button>
+          </div>
+
+        </div>
+
+        <div id="errorFiltrage" class="alert alert-danger d-none" role="alert"></div>
+
+        <!-- Grille 2×2 des 4 graphiques -->
+        <div id="graphiquesFiltrage" class="row g-3 d-none">
+          <div class="col-md-6 text-center">
+            <p class="fw-semibold text-muted mb-1">Signal original x(t)</p>
+            <img id="imgOrigSignal" src="" alt="Signal original" class="img-fluid rounded border">
+          </div>
+          <div class="col-md-6 text-center">
+            <p class="fw-semibold text-muted mb-1">FFT originale |X(f)|</p>
+            <img id="imgOrigFFT" src="" alt="FFT originale" class="img-fluid rounded border">
+          </div>
+          <div class="col-md-6 text-center">
+            <p class="fw-semibold text-muted mb-1">Signal filtré x'(t)</p>
+            <img id="imgFiltSignal" src="" alt="Signal filtré" class="img-fluid rounded border">
+          </div>
+          <div class="col-md-6 text-center">
+            <p class="fw-semibold text-muted mb-1">FFT filtrée |X'(f)|</p>
+            <img id="imgFiltFFT" src="" alt="FFT filtrée" class="img-fluid rounded border">
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== Section 3 : Restitution ===== -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-success text-white fw-bold">
+        <i class="bi bi-play-circle-fill me-2"></i>Section 3 — Restitution
+      </div>
+      <div class="card-body">
+        <div class="mb-3">
+          <p class="fw-semibold mb-2">Écouter le signal filtré :</p>
+          <audio id="audioFiltre" controls class="w-100 d-none"></audio>
+        </div>
+        <div>
+          <a id="lienTelechargement" href="#" class="btn btn-success d-none" download>
+            <i class="bi bi-download me-2"></i>Télécharger le signal filtré (WAV)
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /container -->
+
+  <!-- Footer -->
+  <footer class="bg-dark text-white text-center py-3 mt-4">
+    <small>ESP / UCAD — DIC2 Génie Informatique — 2025-2026</small>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    function analyserFFT() {
+      const fileInput = document.getElementById('audioFile');
+      const errorDiv = document.getElementById('errorFFT');
+      const graphDiv = document.getElementById('graphiquesFFT');
+
+      errorDiv.classList.add('d-none');
+      errorDiv.textContent = '';
+      graphDiv.classList.add('d-none');
+
+      if (!fileInput.files || fileInput.files.length === 0) {
+        errorDiv.textContent = 'Veuillez sélectionner un fichier audio.';
+        errorDiv.classList.remove('d-none');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('audio_file', fileInput.files[0]);
+
+      document.getElementById('btnAnalyser').disabled = true;
+      document.getElementById('btnAnalyser').textContent = 'Analyse en cours…';
+
+      fetch('/analyser_fft', { method: 'POST', body: formData })
+        .then(r => r.json())
+        .then(data => {
+          if (data.error) {
+            errorDiv.textContent = data.error;
+            errorDiv.classList.remove('d-none');
+            return;
+          }
+          document.getElementById('imgSignal').src = 'data:image/png;base64,' + data.signal_plot;
+          document.getElementById('imgFFT').src = 'data:image/png;base64,' + data.fft_plot;
+          graphDiv.classList.remove('d-none');
+        })
+        .catch(err => {
+          errorDiv.textContent = 'Erreur réseau : ' + err.message;
+          errorDiv.classList.remove('d-none');
+        })
+        .finally(() => {
+          document.getElementById('btnAnalyser').disabled = false;
+          document.getElementById('btnAnalyser').textContent = '📊 Analyser FFT';
+        });
+    }
+
+    function filtrer() {
+      const fileInput = document.getElementById('audioFile');
+      const fmin = document.getElementById('fmin').value;
+      const fmax = document.getElementById('fmax').value;
+      const typeFiltre = document.getElementById('typeFiltre').value;
+      const errorDiv = document.getElementById('errorFiltrage');
+      const graphDiv = document.getElementById('graphiquesFiltrage');
+      const audioPlayer = document.getElementById('audioFiltre');
+      const lienDl = document.getElementById('lienTelechargement');
+
+      errorDiv.classList.add('d-none');
+      errorDiv.textContent = '';
+      graphDiv.classList.add('d-none');
+      audioPlayer.classList.add('d-none');
+      lienDl.classList.add('d-none');
+
+      if (!fileInput.files || fileInput.files.length === 0) {
+        errorDiv.textContent = 'Veuillez sélectionner un fichier audio.';
+        errorDiv.classList.remove('d-none');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('audio_file', fileInput.files[0]);
+      formData.append('fmin', fmin);
+      formData.append('fmax', fmax);
+      formData.append('type_filtre', typeFiltre);
+
+      document.getElementById('btnFiltrer').disabled = true;
+      document.getElementById('btnFiltrer').textContent = 'Filtrage en cours…';
+
+      fetch('/filtrer', { method: 'POST', body: formData })
+        .then(r => r.json())
+        .then(data => {
+          if (data.error) {
+            errorDiv.textContent = data.error;
+            errorDiv.classList.remove('d-none');
+            return;
+          }
+
+          document.getElementById('imgOrigSignal').src = 'data:image/png;base64,' + data.original_signal_plot;
+          document.getElementById('imgOrigFFT').src = 'data:image/png;base64,' + data.original_fft_plot;
+          document.getElementById('imgFiltSignal').src = 'data:image/png;base64,' + data.filtered_signal_plot;
+          document.getElementById('imgFiltFFT').src = 'data:image/png;base64,' + data.filtered_fft_plot;
+          graphDiv.classList.remove('d-none');
+
+          if (data.download_url) {
+            audioPlayer.src = data.download_url;
+            audioPlayer.classList.remove('d-none');
+            lienDl.href = data.download_url;
+            lienDl.classList.remove('d-none');
+          }
+        })
+        .catch(err => {
+          errorDiv.textContent = 'Erreur réseau : ' + err.message;
+          errorDiv.classList.remove('d-none');
+        })
+        .finally(() => {
+          document.getElementById('btnFiltrer').disabled = false;
+          document.getElementById('btnFiltrer').textContent = '🔧 Appliquer le filtre';
+        });
+    }
+  </script>
+
+</body>
+</html>
